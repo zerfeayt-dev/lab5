@@ -25,10 +25,8 @@ void print_hello(void)
 	struct hello_event *ev;
 
 	ev = kmalloc(sizeof(*ev), GFP_KERNEL);
-	if (!ev) {
-		pr_err("hello1: no memory for event\n");
+	if (!ev)
 		return;
-	}
 
 	ev->time_before = ktime_get();
 	pr_info("Hello, world!\n");
@@ -47,10 +45,11 @@ static int __init hello1_init(void)
 static void __exit hello1_exit(void)
 {
 	struct hello_event *ev, *tmp;
+	ktime_t diff;
 
 	list_for_each_entry_safe(ev, tmp, &hello_list, list) {
-		pr_info("hello1: print took %lld ns\n",
-			ktime_to_ns(ktime_sub(ev->time_after, ev->time_before)));
+		diff = ktime_sub(ev->time_after, ev->time_before);
+		pr_info("hello1: print took %lld ns\n", ktime_to_ns(diff));
 		list_del(&ev->list);
 		kfree(ev);
 	}
